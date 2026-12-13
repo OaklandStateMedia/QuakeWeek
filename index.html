@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Primary Meta Tags -->
+<title>QuakeWeek - Real-time Seismic Activity &amp; Earthquake Map</title>
+<meta name="title" content="QuakeWeek - Real-time Seismic Activity &amp; Earthquake Map">
+<meta name="description" content="Explore real-time global seismic data from the USGS in an intuitive, interactive map. Filter by time, magnitude, and location.">
+<link rel="canonical" href="https://quakeweek.fyi/">
+
+<!-- Open Graph / Facebook / Bluesky -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://quakeweek.fyi/">
+<meta property="og:title" content="QuakeWeek - Real-time Seismic Activity &amp; Earthquake Map">
+<meta property="og:description" content="Explore real-time global seismic data from the USGS in an intuitive, interactive map.">
+<meta property="og:image" content="https://quakeweek.fyi/og-image.png">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://quakeweek.fyi/">
+<meta name="twitter:title" content="QuakeWeek - Real-time Seismic Activity &amp; Earthquake Map">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>try{var t=localStorage.getItem("qw-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+<main class="app">
+  <aside class="panel" aria-label="Earthquake summary and list">
+    <header class="head">
+      <div class="headrow">
+        <h1>QuakeWeek</h1>
+        <div class="tools">
+          <button class="ghost sm" id="aboutBtn" type="button">About</button>
+          <button class="ghost sm" id="themeBtn" type="button" aria-label="Change color theme">Theme: Auto</button>
+        </div>
+      </div>
+      <p class="sub" id="updated">Loading earthquakes…</p>
+      <div class="share"><button class="ghost" id="share">Copy link</button><button class="ghost" id="embedCode">Copy embed code</button></div>
+    </header>
+
+    <div class="seg" role="tablist" id="period" aria-label="Time period">
+      <button data-p="hour">Hour</button>
+      <button data-p="day">24 hours</button>
+      <button data-p="week" class="on">7 days</button>
+      <button data-p="month">30 days</button>
+    </div>
+
+    <section class="stats" id="stats" aria-live="polite"></section>
+
+    <section>
+      <h2>Activity <span class="muted" id="chartNote"></span></h2>
+      <div class="chart" id="chart"></div>
+      <div class="chart-axis"><span id="axisL"></span><span>now</span></div>
+    </section>
+
+    <section class="controls">
+      <label class="row">Minimum magnitude <output id="magOut">1.0</output>
+        <input type="range" id="minMag" min="0" max="7" step="0.5" value="1">
+      </label>
+      <input type="search" id="search" placeholder="Search a place, e.g. Alaska or Japan" aria-label="Search places">
+      <div class="row2">
+        <label>Color by
+          <select id="colorBy"><option value="mag">Magnitude</option><option value="depth">Depth</option></select>
+        </label>
+        <label>Sort by
+          <select id="sortBy"><option value="time">Most recent</option><option value="mag">Strongest</option></select>
+        </label>
+      </div>
+      <div class="row2">
+        <div class="checks"><label class="chk"><input type="checkbox" id="plates" checked> Plate boundaries</label><label class="chk"><input type="checkbox" id="faults" checked> Fault lines</label></div>
+        <button id="near" class="ghost">Near me</button>
+      </div>
+      <p class="hint" id="faultHint" hidden></p>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <section class="listwrap">
+      <h2 id="listTitle">Earthquakes</h2>
+      <ul class="list" id="list"></ul>
+    </section>
+
+    <footer class="foot">
+      <p><strong>Reading the map:</strong> each circle is one earthquake, sized by magnitude. Each whole number is about 32 times more energy released. Shallow quakes (red, by depth) usually shake the surface harder than deep ones. Dashed lines are the tectonic plate edges where most quakes happen. Thin orange lines are mapped active faults, visible once you zoom in.</p>
+      <p>Data: <a href="https://earthquake.usgs.gov/earthquakes/feed/" target="_blank" rel="noopener">USGS Earthquake Hazards Program</a>, refreshed every 5 minutes. Recent events can be revised. Not for emergency alerts.</p>
+      <p>Faults: <a href="https://github.com/GEMScienceTools/gem-global-active-faults" target="_blank" rel="noopener">GEM Global Active Faults Database</a> (CC BY-SA 4.0), simplified for the web. Fault traces are approximate.</p>
+    </footer>
+    <div class="totop-wrap"><button id="toTop" class="totop" type="button">Back to top</button></div>
+  </aside>
+  <div id="map" role="application" aria-label="Earthquake map"></div>
+  <div id="embedbar"><div><strong>QuakeWeek</strong> <span id="embedStat"></span>. <a id="embedLink" href="." target="_blank" rel="noopener">Open full map</a></div><div class="legend" id="embedLegend"></div></div>
+</main>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="dhead"><h2 id="aboutTitle">About QuakeWeek</h2><button class="ghost sm" id="aboutClose" type="button">Close</button></div>
+  <details open><summary>Why this site?</summary>
+    <p>Earthquakes happen all day, every day, and most go unnoticed. The USGS publishes all of them as open data, but the raw feed is hard to read. QuakeWeek turns it into a map you can scan in a few seconds.</p></details>
+  <details><summary>Why a week?</summary>
+    <p>A week is long enough to show patterns, like clusters and aftershock sequences, and short enough to feel current. Use the buttons at the top to switch to the last hour, 24 hours or 30 days.</p></details>
+  <details><summary>How current is the data?</summary>
+    <p>It comes straight from USGS and refreshes every 5 minutes while the page is open. Recent magnitudes are preliminary and often get revised. This is not an alert system. For emergencies, use official alerts and local emergency services.</p></details>
+  <details><summary>How do I read the map?</summary>
+    <p>Each circle is one earthquake, sized by magnitude. Every whole number up is about 32 times more energy. Switch to color by depth to see shallow quakes, which usually shake the surface harder. The dashed lines are tectonic plate boundaries, and the thin orange lines are mapped active faults, such as the Hayward fault, that appear as you zoom in.</p></details>
+  <details><summary>How was it made?</summary>
+    <p>It's plain HTML, CSS and JavaScript with MapLibre GL for the map, OpenStreetMap data served by OpenFreeMap for the basemap, USGS for earthquakes, and public plate-boundary and fault datasets. There's no server code. "Near me" uses your browser's location on your device only; this site never sends it anywhere.</p></details>
+  <details><summary>What if I want more?</summary>
+    <p>The <a href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener">USGS Latest Earthquakes map</a> has more filters and tools, and each popup here links to the full USGS event page with shaking reports. To put this map on your own site, use "Copy embed code" in the sidebar.</p></details>
+  <h3>Contact</h3>
+  <!-- TODO: replace with your real email and social account -->
+  <p>Questions, corrections or embed help: <a href="mailto:you@example.com">you@example.com</a>. Social: <a href="https://example.com/yourhandle" target="_blank" rel="noopener">@yourhandle</a>.</p>
+</dialog>
+<script src="logic.js?v=8"></script>
+</body>
+</html>
