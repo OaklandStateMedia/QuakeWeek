@@ -16,6 +16,9 @@
 <meta property="og:title" content="QuakeWeek - Real-time Seismic Activity &amp; Earthquake Map">
 <meta property="og:description" content="Explore real-time global seismic data from the USGS in an intuitive, interactive map.">
 <meta property="og:image" content="https://quakeweek.fyi/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="QuakeWeek map showing earthquakes worldwide">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://quakeweek.fyi/">
@@ -97,21 +100,22 @@
 </main>
 <dialog id="about" aria-labelledby="aboutTitle">
   <div class="dhead"><h2 id="aboutTitle">About QuakeWeek</h2><button class="ghost sm" id="aboutClose" type="button">Close</button></div>
-  <details open><summary>Why this site?</summary>
-    <p>Earthquakes happen all day, every day, and most go unnoticed. The USGS publishes all of them as open data, but the raw feed is hard to read. QuakeWeek turns it into a map you can scan in a few seconds.</p></details>
+  <details open><summary>What is this site?</summary>
+    <p>Earthquakes are happening almost all of the time, all over the world. Data about all seismic activity is captured and provided by the USGS. The data is robust and freely available. QuakeWeek turns relevant data into an organized resource you can navigate quickly, in near-real time.</p></details>
+  <details><summary>Why this site?</summary>
+    <p>Being in the Bay Area, you get kind of quake-curious. I made an early version years ago for a coding project, and I found myself coming back to it time and again to check on activity. Quake bot accounts, official sites, and the like weren’t as pleasing, intuitive, or informative. This site provides a quick way to check on quake activity, and it might be interesting and useful for others as well.</p></details>
   <details><summary>Why a week?</summary>
-    <p>A week is long enough to show patterns, like clusters and aftershock sequences, and short enough to feel current. Use the buttons at the top to switch to the last hour, 24 hours or 30 days.</p></details>
+    <p>By default, one week provides enough data to show patterns, but is short enough to remain current, manageable, and relevant. The enhanced version of the site now allows narrower and wider views. In addition to a week, use the buttons at the top to filter to the last hour, 24 hours, or 30 days.</p></details>
   <details><summary>How current is the data?</summary>
-    <p>It comes straight from USGS and refreshes every 5 minutes while the page is open. Recent magnitudes are preliminary and often get revised. This is not an alert system. For emergencies, use official alerts and local emergency services.</p></details>
+    <p>It comes straight from the USGS and is available as soon as they push it out. The site updates upon load/reload and refreshes every 5 minutes while the page is open. It’s worth mentioning that preliminary data is often revised. Also, it’s not an alert system and does not provide any official notice, advice, resources, or emergency services. It’s just a tool making USGS data a bit nicer to explore.</p></details>
   <details><summary>How do I read the map?</summary>
-    <p>Each circle is one earthquake, sized by magnitude. Every whole number up is about 32 times more energy. Switch to color by depth to see shallow quakes, which usually shake the surface harder. The dashed lines are tectonic plate boundaries, and the thin orange lines are mapped active faults, such as the Hayward fault, that appear as you zoom in.</p></details>
+    <p>Each circle is one earthquake, sized &amp; shaded by magnitude. Every whole number up is about 32 times more energy. Switch to color by depth to see shallow quakes, which usually shake the surface harder. The dashed lines are tectonic plate boundaries. The solid lines are mapped active fault lines.</p></details>
   <details><summary>How was it made?</summary>
-    <p>It's plain HTML, CSS and JavaScript with MapLibre GL for the map, OpenStreetMap data served by OpenFreeMap for the basemap, USGS for earthquakes, and public plate-boundary and fault datasets. There's no server code. "Near me" uses your browser's location on your device only; this site never sends it anywhere.</p></details>
+    <p>The original, very basic web app was fed to Claude AI with feature requests, guidance, and more back and forth. It's plain HTML, CSS, and JavaScript. It uses MapLibre, OpenStreetMap, and OpenFreeMap for mapping, USGS for earthquake data, and public plate-boundary datasets for plate and fault lines. There's no server code. "Near me" uses your browser's location on your device only; this site never sends it anywhere. The site is hosted on GitHub if you want to explore the code.</p></details>
   <details><summary>What if I want more?</summary>
-    <p>The <a href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener">USGS Latest Earthquakes map</a> has more filters and tools, and each popup here links to the full USGS event page with shaking reports. To put this map on your own site, use "Copy embed code" in the sidebar.</p></details>
+    <p>The <a href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener">USGS Latest Earthquakes map</a> has more filters and tools, and each popup here links to the full USGS event page with complete reports.</p></details>
   <h3>Contact</h3>
-  <!-- TODO: replace with your real email and social account -->
-  <p>Questions, corrections or embed help: <a href="mailto:you@example.com">you@example.com</a>. Social: <a href="https://example.com/yourhandle" target="_blank" rel="noopener">@yourhandle</a>.</p>
+  <p>Comments, questions, or feedback? Reach out to <a href="mailto:hello@oaklandstatemedia.net">hello@oaklandstatemedia.net</a>.</p>
 </dialog>
 <script src="logic.js?v=8"></script>
 </body>
