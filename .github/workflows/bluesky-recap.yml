@@ -1,0 +1,33 @@
+name: Bluesky weekly recap
+
+on:
+  schedule:
+    - cron: '7 0 * * 1'   # Monday 00:07 UTC
+    - cron: '37 3 * * 1'  # backup; does nothing if already posted
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to run
+        type: choice
+        options: [recap, label]
+        default: recap
+      dry_run:
+        description: Preview the recap without posting
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  recap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: node bot/recap.mjs
+        env:
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          ACTION: ${{ inputs.action || 'recap' }}
+          DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
